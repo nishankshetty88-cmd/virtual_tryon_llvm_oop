@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Virtual Try-On Studio</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div class="brand">VIRTUAL<span>FIT</span></div><div class="tag">LLVM + OOP DEMO PROJECT</div></header>
+<main class="container">
+  <section class="intro"><p class="eyebrow">DIGITAL FITTING ROOM</p><h1>Try the look.<br><em>Before you buy.</em></h1><p class="sub">Upload a full-length or upper-body photo, choose an outfit, and preview a simple virtual overlay.</p></section>
+  {% with messages = get_flashed_messages() %}{% if messages %}<div class="alert">{% for message in messages %}{{ message }}{% endfor %}</div>{% endif %}{% endwith %}
+  <form class="panel" action="{{ url_for('tryon') }}" method="post" enctype="multipart/form-data"
+        data-source-photo-url="{{ source_photo_url or '' }}" data-edit-result="{{ edit_result or '' }}"
+        data-initial-fit="{{ (edit_fit | tojson | forceescape) if edit_fit else '' }}">
+    <div class="step"><b>01</b><div><h2>Upload your photo</h2><p>Use a clear, front-facing photo with your upper body visible.</p></div></div>
+    <label class="upload"><input type="file" name="photo" accept="image/*" {% if not edit_result %}required{% endif %}><span class="upload-icon">＋</span><strong>{% if edit_result %}Replace photo (optional){% else %}Choose an image{% endif %}</strong><small>JPG, PNG or WEBP</small></label>
+    <div class="step"><b>02</b><div><h2>Select your outfit</h2><p>Choose a style; the fit preview updates instantly.</p></div></div>
+    <div class="garments">{% for g in garments %}<label class="garment"><input type="radio" name="garment" value="{{ g.id }}" {% if edit_garment == g.id or (not edit_garment and loop.first) %}checked{% endif %}><img src="{{ url_for('static', filename='garments/' + g.file) }}" alt="{{ g.name }}">{% if g.category %}<small class="garment-category">{{ g.category }}</small>{% endif %}<span>{{ g.name }}</span></label>{% endfor %}</div>
+    <section class="fit-editor" id="fitEditor" hidden>
+      <div class="step"><b>03</b><div><h2>{% if edit_result %}Adjust this fit{% else %}Auto-fit and adjust{% endif %}</h2><p>The fit follows the detected body outline. Use + or − to resize, or drag to reposition.</p></div></div>
+      <div class="fit-stage"><canvas id="fitCanvas" aria-label="Drag the garment to position it on your photo"></canvas></div>
+      <p class="fit-status" id="fitStatus" aria-live="polite">Estimating fit from shoulder landmarks…</p>
+      <label class="fit-size" for="fitSize">Size relative to auto-fit <output id="fitSizeValue" for="fitSize">100%</output></label>
+      <div class="fit-size-control">
+        <button id="fitSmaller" type="button" aria-label="Make garment 10 percent smaller">−</button>
+        <input id="fitSize" type="range" min="50" max="180" step="1" value="100">
+        <button id="fitLarger" type="button" aria-label="Make garment 10 percent larger">+</button>
+      </div>
+    </section>
+    {% if edit_result %}<input type="hidden" name="edit_result" value="{{ edit_result }}">{% endif %}
+    <input type="hidden" name="fit_x" id="fitX">
+    <input type="hidden" name="fit_y" id="fitY">
+    <input type="hidden" name="fit_width" id="fitWidth">
+    <input type="hidden" name="fit_height" id="fitHeight">
+    <button class="submit" type="submit">Generate virtual try-on <span>→</span></button>
+  </form>
+  <p class="note">Photo processing and shoulder detection run locally. This prototype does not simulate realistic cloth deformation.</p>
+</main>
+<footer>VIRTUALFIT · Student project prototype</footer>
+<script src="{{ url_for('static', filename='fit-preview.js') }}" defer></script>
+</body></html>

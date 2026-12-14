@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Your Try-On Result</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header class="top"><div class="brand">VIRTUAL<span>FIT</span></div><div class="tag">YOUR PREVIEW</div></header>
+<main class="container result-page"><p class="eyebrow">VIRTUAL FITTING COMPLETE</p><h1>Your new <em>look.</em></h1><p class="sub">Selected outfit: {{ garment }}</p>
+<div class="result-card"><img src="{{ url_for('output_file', filename=result) }}" alt="Virtual try-on result"></div>
+<div class="actions"><a class="submit" href="{{ url_for('output_file', filename=result) }}" download>Download result ↓</a>{% if adjustable %}<a class="secondary" href="{{ url_for('adjust_fit', result_name=result) }}">Adjust this fit</a>{% endif %}<a class="secondary" href="{{ url_for('index') }}">Try another outfit</a></div>
+<p class="note">Shoulder landmarks size the garment and a person-outline mask clips it to the visible silhouette. This 2D preview does not simulate fabric folds.</p></main><footer>VIRTUALFIT · Student project prototype</footer></body></html>

@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+engine/tryon_engine
+uploads/*
+outputs/*
